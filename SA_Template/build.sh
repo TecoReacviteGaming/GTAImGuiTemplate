@@ -1,5 +1,5 @@
 #!/bin/bash
-NDKPath=$(< "$PWD/NDKPath.txt")
+NDKPath=$(< "$PWD/ndkpath.txt")
 echo "NDK located at: $NDKPath"
 
 # no cache!

@@ -7,8 +7,8 @@ ifeq ($(TARGET_ARCH_ABI), armeabi-v7a)
 else
     LOCAL_MODULE := SAImGuiTemplate64
 endif
-LOCAL_SRC_FILES := main.cpp mod/logger.cpp
-LOCAL_SRC_FILES += ocornut/backend/imgui_impl_renderware.cpp $(wildcard $(LOCAL_PATH)/ocornut/*.cpp)
+LOCAL_SRC_FILES := main.cpp mod/flogger.cpp
+LOCAL_SRC_FILES += imgui/backend/imgui_impl_renderware.cpp $(wildcard $(LOCAL_PATH)/imgui/*.cpp)
 LOCAL_CXXFLAGS += -O2 -DNDEBUG -std=c++17
 LOCAL_LDLIBS += -llog
 include $(BUILD_SHARED_LIBRARY)

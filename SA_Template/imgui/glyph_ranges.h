@@ -1,0 +1,33 @@
+#pragma once
+#include "imgui.h"
+
+inline constexpr ImWchar wholeGlyphRanges[] =
+{
+    0x0020, 0x00FF, // Latin
+    0x0100, 0x024F, // Extended Latin
+    0x0250, 0x02FF, // Phonetic
+    0x0300, 0x036F, // Combining marks
+    0x0370, 0x03FF, // Greek
+    0x0400, 0x052F, // Cyrillic
+    0x0590, 0x05FF, // Hebrew
+    0x0600, 0x06FF, // Arabic
+    0x0900, 0x097F, // Devanagari
+    0x0E00, 0x0E7F, // Thai
+    0x2000, 0x206F, // Punctuation
+    0x20A0, 0x20CF, // Currency
+    0x2100, 0x214F, // Letterlike symbols
+    0x2190, 0x21FF, // Arrows
+    0x2200, 0x22FF, // Mathematics
+    0x2300, 0x23FF, // Technical
+    0x2500, 0x257F, // Box drawing
+    0x2580, 0x259F, // Block elements
+    0x25A0, 0x25FF, // Geometric shapes
+    0x2600, 0x26FF, // Miscellaneous symbols
+    0x2700, 0x27BF, // Dingbats
+    0x3000, 0x30FF, // Japanese
+    0x31F0, 0x31FF, // Katakana extensions
+    0x4E00, 0x9FFF, // CJK ideographs
+    0xAC00, 0xD7A3, // Korean Hangul
+    0xFF00, 0xFFEF, // Fullwidth forms
+    0
+};

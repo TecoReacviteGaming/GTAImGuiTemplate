@@ -1,6 +1,6 @@
 #pragma once
 
-#include <ocornut/imgui.h>
+#include "../imgui.h"
 
 struct RsGlobalType
 {
