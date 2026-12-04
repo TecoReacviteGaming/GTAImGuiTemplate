@@ -99,7 +99,7 @@ void RenderImGui(bool bGuiInteraction)
     ImGui::SetNextWindowBgAlpha(0.92f);
     ImGui::SetNextWindowSizeConstraints(ImVec2(io.DisplaySize.x * 0.30f, io.DisplaySize.y * 0.60f), ImVec2(io.DisplaySize.x, io.DisplaySize.y));
     ImGui::SetNextWindowCollapsed(true, ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("ImGui Template (SA)"))
+    if (ImGui::Begin("ImGui Template (VC)"))
     {
         ImGui::Text("ImGUI version: %s", ImGui::GetVersion());
         ImGui::Text("ImGUI FPS: %.2f", io.Framerate);
