@@ -1,9 +1,19 @@
 #include <mod/amlmod.h>
 #include <mod/flogger.h>
+
+// macro to exclude ImGui rendering in-menu
+//#define IMGUI_EXCLUDE_MENU
+// macro to exclude ImGui rendering in-game
+//#define IMGUI_EXCLUDE_GAME
+// macro to include virtual keyboard (optional, can reduce lib size when not included)
+#define IMGUI_SCREEN_KEYBOARD
+
 #include <imgui/imgui_internal.h>
 #include <imgui/backend/imgui_impl_renderware.h>
 #include <imgui/glyph_ranges.h>
+#ifdef IMGUI_SCREEN_KEYBOARD
 #include <imgui/imgui_osk.h>
+#endif
 
 // AML PSDK
 #include <aml-psdk/game_vc/plugin.h>
@@ -11,12 +21,7 @@
 #include <aml-psdk/game_vc/camera/Camera.h>
 #include <aml-psdk/game_vc/base/Timer.h>
 
-// macro to exclude ImGui rendering in-menu
-//#define IMGUI_EXCLUDE_MENU
-// macro to exclude ImGui rendering in-game
-//#define IMGUI_EXCLUDE_GAME
-
-MYMOD(net.ocornut.teco.imGuiTemplate, VC ImGui Template, 1.0, ocornut & TecoReacvite)
+MYMOD(net.ocornut.teco.imGuiTemplate, VC ImGui Template, 1.0.0, ocornut & TecoReacvite)
 BEGIN_DEPLIST()
     ADD_DEPENDENCY_VER(net.rusjj.aml, 1.4.0)
 END_DEPLIST()
@@ -80,50 +85,123 @@ void RenderImGui(bool bGuiInteraction)
     ImGui_ImplRenderWare_NewFrame(); 
     ImGui::NewFrame();
 
-    // our keyboard, should be first!
+#ifdef IMGUI_SCREEN_KEYBOARD
     ImGui::PushFont(g_pDefaultFont, 40.0f);
     ImGuiOSK::ProcessImGuiKeyboard();
     ImGui::PopFont();
+#endif
 
-    static bool bShowMetrics = false;
+    static bool bShowMetrics = false, bShowDemo = false;
     if (bShowMetrics) ImGui::ShowMetricsWindow();
+    if (bShowDemo) ImGui::ShowDemoWindow(nullptr);
 
     // your render ImGui code here
     ImGui::SetNextWindowBgAlpha(0.92f);
     ImGui::SetNextWindowSizeConstraints(ImVec2(io.DisplaySize.x * 0.30f, io.DisplaySize.y * 0.60f), ImVec2(io.DisplaySize.x, io.DisplaySize.y));
     ImGui::SetNextWindowCollapsed(true, ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("ImGui Template (VC)"))
+    if (ImGui::Begin("ImGui Template (SA)"))
     {
         ImGui::Text("ImGUI version: %s", ImGui::GetVersion());
         ImGui::Text("ImGUI FPS: %.2f", io.Framerate);
-        
-        ImGui::BeginChild("Scrolling", ImVec2(0, -ImGui::GetFrameHeightWithSpacing() - 70.0f), true, ImGuiWindowFlags_HorizontalScrollbar);
-        ImGui::TextUnformatted(logBuf.begin());
-        ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
-        if (ScrollToBottom)
+        ImGui::Checkbox("Debugger window", &bShowMetrics);
+        ImGui::Checkbox("Demo window", &bShowDemo);
+
+        ImGui::SeparatorText("Tabs for testing stuff (also tab test too)");
+        if (ImGui::BeginTabBar("MyTabBar"))
         {
-            ImGui::SetScrollHereY(1.00f);
-            ScrollToBottom = false;
+            if (ImGui::BeginTabItem("VirtualKeyboard test"))
+            {
+                ImGui::BeginChild("Scrolling", ImVec2(0, -ImGui::GetFrameHeightWithSpacing() - 70.0f), true, ImGuiWindowFlags_HorizontalScrollbar);
+                ImGui::TextUnformatted(logBuf.begin());
+                ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+                if (ScrollToBottom)
+                {
+                    ImGui::SetScrollHereY(1.00f);
+                    ScrollToBottom = false;
+                }
+                ImGui::EndChild();
+                
+                if (ImGui::Button("Push") && buf[0] != '\0')
+                {
+                    AddGuiLog("imgui-log: %s", buf);
+                    memset(buf, 0, sizeof(buf));
+                }
+                
+                ImGui::SameLine();
+                if (ImGui::Button("Clear")) logBuf.clear();
+
+                #ifdef IMGUI_SCREEN_KEYBOARD
+                ImGui::SameLine();
+                ImGui::PushItemWidth(io.DisplaySize.x * 0.12f);
+                ImGui::InputText("##", buf, IM_ARRAYSIZE(buf));
+                ImGui::PopItemWidth();
+                
+                ImGui::SameLine();
+                ImGui::Text("%d/%d max", (int)std::strlen(buf), (int)sizeof(buf));
+                #else
+                ImGui::SameLine();
+                ImGui::TextColored(ImVec4(255/255.f, 0, 0, 255/255.f), "Please include ImGui Virtual Keyboard!");
+                #endif
+                
+                ImGui::EndTabItem();
+            }
+        
+            if (ImGui::BeginTabItem("Checkbox test"))
+            {
+                static bool bCheck1 = true, bCheck2 = true, bCheck3 = false;
+                ImGui::Checkbox("Checkbox 1", &bCheck1);
+                ImGui::Checkbox("Checkbox 2", &bCheck2);
+                ImGui::Checkbox("Checkbox 3", &bCheck3);
+                ImGui::EndTabItem();
+            }
+        
+            if (ImGui::BeginTabItem("Slider test"))
+            {
+                static int nSlider = 37;
+                ImGui::SliderInt("int slider", &nSlider, -50, 50);
+                
+                static float fSlider = -18.0f;
+                ImGui::SliderFloat("float slider", &fSlider, -35.0f, 35.0f);
+                ImGui::EndTabItem();
+            }
+
+            if (ImGui::BeginTabItem("Color picker test"))
+            {
+                static float rgbColor[3] { 255/255.f, 0/255.f, 0/255.f };
+                static float rgbaColor[4] { 0/255.f, 0/255.f, 255/255.f, 255/255.f };
+                
+                ImGui::ColorEdit3("RGB Color", rgbColor);
+                ImGui::ColorEdit4("RGBA Color", rgbaColor);
+                ImGui::EndTabItem();
+            }
+
+            if (ImGui::BeginTabItem("Collapsing header test"))
+            {
+                if (ImGui::CollapsingHeader("Collapsed Header 1"))
+                {
+                    ImGui::Text("Header 1 content");
+                }
+                if (ImGui::CollapsingHeader("Collapsed Header 2"))
+                {
+                    ImGui::Text("Header 2 content");
+                }
+                if (ImGui::CollapsingHeader("Collapsed Header 3"))
+                {
+                    ImGui::Text("Header 3 content");
+                }
+                ImGui::EndTabItem();
+            }
+            
+            if (ImGui::BeginTabItem("Button test"))
+            {
+                if (ImGui::Button("Button 1")) { ImGui::SameLine(); ImGui::Text("peekaboo!"); }
+                if (ImGui::Button("Button 2")) { ImGui::SameLine(); ImGui::Text("peekaboo!"); }
+                if (ImGui::Button("Button 3")) { ImGui::SameLine(); ImGui::Text("peekaboo!"); }
+                ImGui::EndTabItem();
+            }
+
+            ImGui::EndTabBar();
         }
-        ImGui::EndChild();
-        
-        if (ImGui::Button("Push") && buf[0] != '\0')
-        {
-            AddGuiLog("imgui-log: %s", buf);
-            memset(buf, 0, sizeof(buf));
-        }
-        
-        ImGui::SameLine();
-        if (ImGui::Button("Clear")) logBuf.clear();
-        
-        ImGui::SameLine();
-        ImGui::PushItemWidth(io.DisplaySize.x * 0.12f);
-        ImGui::InputText("", buf, IM_ARRAYSIZE(buf));
-        ImGui::PopItemWidth();
-        
-        ImGui::SameLine();
-        ImGui::Text("%d/%d max", (int)std::strlen(buf), (int)sizeof(buf));
-        ImGui::Checkbox("Show debugger window", &bShowMetrics);
     }
     ImGui::End();
     // ended here
@@ -153,6 +231,7 @@ DECL_HOOKv(TouchEvent, int actionType, int trackNum, int x, int y)
             if (g_bFingerAsMouse == trackNum)
             {
                 g_nClearMousePos = 3;
+                io.AddMouseSourceEvent(ImGuiMouseSource_TouchScreen);
                 io.AddMouseButtonEvent(0, false);
                 g_bFingerAsMouse = 0xFF;
             }
@@ -164,6 +243,7 @@ DECL_HOOKv(TouchEvent, int actionType, int trackNum, int x, int y)
             g_bFingerOnUI[trackNum] = bCanUseUI && (io.WantTextInput || IsOverImGui((float)x, (float)y));
             if (g_bFingerOnUI[trackNum] && g_bFingerAsMouse == 0xFF)
             {
+                io.AddMouseSourceEvent(ImGuiMouseSource_TouchScreen);
                 io.AddMousePosEvent((float)x, (float)y);
                 io.AddMouseButtonEvent(0, true);
                 g_bFingerAsMouse = trackNum;
@@ -173,7 +253,10 @@ DECL_HOOKv(TouchEvent, int actionType, int trackNum, int x, int y)
         case 3: // touch move
         {
             if (g_bFingerAsMouse == trackNum)
+            {
+                io.AddMouseSourceEvent(ImGuiMouseSource_TouchScreen);
                 io.AddMousePosEvent((float)x, (float)y);
+            }
             break;
         }
     }
